@@ -24,6 +24,7 @@ export async function POST(req: NextRequest, context: { params: Promise<{ id: st
       guests: entry.guests,
       tableId: body.tableId,
       source: "WAITLIST",
+      diningDurationMinutes: body.diningDurationMinutes,
       immediate: true,
       allowPast: true,
       status: "SEATED",

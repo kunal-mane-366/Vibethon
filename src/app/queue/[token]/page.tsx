@@ -28,27 +28,39 @@ export default function QueueStatusPage() {
   async function load() {
     const response = await fetch(`/api/v1/queue/${params.token}`);
     const data = await response.json().catch(() => ({}));
-    if (response.status === 410) {
+    if (response.status === 410 || response.status === 404) {
       setExpired(true);
       setStatus(null);
       setError(data.error || "This queue link is no longer active.");
-      return;
+      return false;
     }
     if (!response.ok) {
       setError(data.error || "Queue status could not be loaded.");
-      return;
+      return true;
     }
     setExpired(false);
     setError("");
     setStatus(data.status);
+    return true;
   }
 
   useEffect(() => {
-    load().catch(() => setError("Queue status could not be loaded."));
-    const timer = setInterval(() => {
-      load().catch(() => undefined);
-    }, 5000);
-    return () => clearInterval(timer);
+    let timer: ReturnType<typeof setInterval> | undefined;
+    load()
+      .then((keepPolling) => {
+        if (keepPolling === false) return;
+        timer = setInterval(() => {
+          load()
+            .then((stillActive) => {
+              if (stillActive === false && timer) clearInterval(timer);
+            })
+            .catch(() => undefined);
+        }, 5000);
+      })
+      .catch(() => setError("Queue status could not be loaded."));
+    return () => {
+      if (timer) clearInterval(timer);
+    };
   }, [params.token]);
 
   const statusLabel = status?.liveStatus === "TABLE_READY"

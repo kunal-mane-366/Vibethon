@@ -3,14 +3,14 @@ import { prisma } from "@/lib/prisma";
 import { fail, ok, serverError } from "@/lib/http";
 import { requireStaff } from "@/lib/auth";
 import { isValidGuests, isValidName, isValidPhone } from "@/lib/validation";
-import { estimateQueueWait, refreshQueueNotifications, uniqueQueueTokens, waitingQueue } from "@/lib/queue";
+import { estimateQueueWait, refreshQueueNotifications, uniqueQueueTokens } from "@/lib/queue";
 import { logActivity } from "@/lib/activity";
 
 export async function GET() {
   try {
     const user = await requireStaff();
     if (!user) return fail("Please sign in as staff or manager.", 401);
-    const queue = await waitingQueue();
+    const queue = await refreshQueueNotifications();
     return ok({ queue });
   } catch (error) {
     return serverError(error);

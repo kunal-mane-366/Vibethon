@@ -12,6 +12,14 @@ type Table = {
   capacity: number;
   status: string;
   zone: string;
+  updatedAt: string;
+  turnover?: {
+    id: string;
+    remainingMs: number | null;
+    expectedReleaseAt: string | null;
+    version: number | null;
+    tone: string;
+  } | null;
   reservations: Array<{
     id: string;
     code: string;
@@ -21,6 +29,22 @@ type Table = {
     customer: { name: string };
   }>;
 };
+
+function remainingLabel(remainingMs: number) {
+  const overdue = remainingMs < 0;
+  const totalSeconds = Math.floor(Math.abs(remainingMs) / 1000);
+  const minutes = Math.floor(totalSeconds / 60);
+  const seconds = totalSeconds % 60;
+  const label = `${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`;
+  return overdue ? `Overdue ${label}` : label;
+}
+
+function countdownClass(remainingMs: number) {
+  if (remainingMs < 0) return "text-red-800";
+  if (remainingMs < 5 * 60_000) return "text-red-700";
+  if (remainingMs <= 15 * 60_000) return "text-amber-700";
+  return "text-emerald-800";
+}
 
 const COLORS: Record<string, string> = {
   AVAILABLE: "border-emerald-500 bg-emerald-50",
@@ -34,10 +58,14 @@ export default function FloorPage() {
   const [selected, setSelected] = useState<Table | null>(null);
   const [error, setError] = useState("");
   const [reservations, setReservations] = useState<Array<{ id: string; code: string; customer: { name: string }; guests: number }>>([]);
+  const [receivedAt, setReceivedAt] = useState(Date.now());
+  const [nowTick, setNowTick] = useState(Date.now());
+  const [releaseValue, setReleaseValue] = useState("");
 
   async function load() {
     const data = await api<{ tables: Table[] }>("/api/v1/tables");
     setTables(data.tables);
+    setReceivedAt(Date.now());
     if (selected) setSelected(data.tables.find((table) => table.id === selected.id) || null);
     const bookings = await api<{ reservations: Array<{ id: string; code: string; customer: { name: string }; guests: number; status: string }> }>(
       `/api/v1/reservations?date=${todayISO()}`,
@@ -47,16 +75,42 @@ export default function FloorPage() {
 
   useEffect(() => {
     load().catch((err) => setError(err.message));
+    const poll = setInterval(() => {
+      load().catch(() => undefined);
+    }, 8000);
+    const tick = setInterval(() => setNowTick(Date.now()), 1000);
+    return () => {
+      clearInterval(poll);
+      clearInterval(tick);
+    };
   }, []);
 
   async function setStatus(status: string) {
     if (!selected) return;
     setError("");
     try {
-      await api(`/api/v1/tables/${selected.id}/status`, { method: "PATCH", body: JSON.stringify({ status }) });
+      await api(`/api/v1/tables/${selected.id}/status`, {
+        method: "PATCH",
+        body: JSON.stringify({ status, updatedAt: selected.updatedAt, fromStatus: selected.status }),
+      });
       await load();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not update table.");
+    }
+  }
+
+  async function adjustRelease() {
+    if (!selected?.turnover?.id || !releaseValue) return;
+    setError("");
+    try {
+      await api(`/api/v1/turnover/${selected.turnover.id}`, {
+        method: "PATCH",
+        body: JSON.stringify({ expectedReleaseAt: new Date(releaseValue).toISOString(), version: selected.turnover.version }),
+      });
+      setReleaseValue("");
+      await load();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not adjust expected release time.");
     }
   }
 
@@ -97,6 +151,11 @@ export default function FloorPage() {
                     <p className="text-xs">{table.capacity} seats</p>
                     <div className="mt-2"><StatusBadge value={table.status} /></div>
                     {table.reservations[0] && <p className="mt-2 text-xs">{table.reservations[0].customer.name}</p>}
+                    {table.status === "OCCUPIED" && table.turnover?.remainingMs != null && (
+                      <p className={`mt-1 text-xs font-semibold ${countdownClass(table.turnover.remainingMs - (nowTick - receivedAt))}`}>
+                        {remainingLabel(table.turnover.remainingMs - (nowTick - receivedAt))}
+                      </p>
+                    )}
                   </button>
                 ))}
               </div>
@@ -125,6 +184,16 @@ export default function FloorPage() {
               </div>
               {selected.status === "CLEANING" && (
                 <button className="rounded-full bg-forest-800 px-3 py-2 text-sm text-cream-50" onClick={() => setStatus("AVAILABLE")}>Release after cleaning</button>
+              )}
+              {selected.status === "OCCUPIED" && selected.turnover?.remainingMs != null && (
+                <div className="grid gap-2">
+                  <p className={`text-sm font-semibold ${countdownClass(selected.turnover.remainingMs - (nowTick - receivedAt))}`}>
+                    Remaining {remainingLabel(selected.turnover.remainingMs - (nowTick - receivedAt))}
+                  </p>
+                  <p className="text-xs text-forest-700">Estimated release time, not proof that the guest has left.</p>
+                  <input className="field" type="datetime-local" value={releaseValue} onChange={(e) => setReleaseValue(e.target.value)} aria-label="Expected release time" />
+                  <button className="rounded-full border px-3 py-1 text-sm" onClick={adjustRelease}>Adjust expected release</button>
+                </div>
               )}
               <div>
                 <p className="text-sm font-semibold">Assign a reservation</p>

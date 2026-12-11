@@ -4,6 +4,8 @@ import { fail, ok, serverError } from "@/lib/http";
 import { requireStaff } from "@/lib/auth";
 import { logActivity } from "@/lib/activity";
 import { todayISO } from "@/lib/time";
+import { refreshQueueQuietly } from "@/lib/queue";
+import { listTurnovers } from "@/lib/turnover";
 
 export async function GET() {
   try {
@@ -23,7 +25,14 @@ export async function GET() {
         },
       },
     });
-    return ok({ tables });
+    const monitor = await listTurnovers();
+    return ok({
+      tables: tables.map((table) => ({
+        ...table,
+        turnover: monitor.tables.find((item) => item.tableId === table.id && item.reservationId) || null,
+      })),
+      serverNow: monitor.serverNow,
+    });
   } catch (error) {
     return serverError(error);
   }
@@ -52,6 +61,7 @@ export async function POST(req: NextRequest) {
         status: "AVAILABLE",
       },
     });
+    await refreshQueueQuietly();
     await logActivity("TABLE_CREATED", `${user.name} added table ${number} with ${capacity} seats.`);
     return ok({ table }, 201);
   } catch (error) {

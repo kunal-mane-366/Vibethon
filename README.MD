@@ -48,6 +48,7 @@ Open [http://localhost:3000](http://localhost:3000).
 - Staff desk for today’s bookings, walk-ins, check-in, seating, completion, cancellation, and no-shows
 - Floor plan with available, reserved, occupied, and cleaning statuses
 - Waiting list with queue position and estimated wait time
+- Guest queue join, live queue status page, QR link, and staff notification status
 - Table management for numbers and capacities
 - Manager dashboard with live counts, occupancy, history, and activity
 
@@ -60,6 +61,8 @@ Open [http://localhost:3000](http://localhost:3000).
 - `/staff` staff desk
 - `/staff/reservations` reservation management
 - `/staff/floor` floor plan
+- `/queue` guest waiting-list join
+- `/queue/[token]` live queue status
 - `/staff/waiting` waiting list
 - `/staff/tables` table management
 - `/manager` manager dashboard

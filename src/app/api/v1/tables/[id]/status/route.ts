@@ -4,8 +4,8 @@ import { fail, ok, serverError } from "@/lib/http";
 import { requireStaff } from "@/lib/auth";
 import { logActivity } from "@/lib/activity";
 import { TABLE_STATUSES } from "@/lib/constants";
-import { todayISO } from "@/lib/time";
-import { refreshQueueNotifications } from "@/lib/queue";
+import { refreshQueueQuietly } from "@/lib/queue";
+import { releaseTurnover } from "@/lib/turnover";
 
 export async function PATCH(req: NextRequest, context: { params: Promise<{ id: string }> }) {
   try {
@@ -16,22 +16,51 @@ export async function PATCH(req: NextRequest, context: { params: Promise<{ id: s
     const status = body.status;
     if (!TABLE_STATUSES.includes(status)) return fail("Invalid table status.");
 
-    const table = await prisma.restaurantTable.findUnique({ where: { id } });
-    if (!table) return fail("Table not found.", 404);
+    const result = await prisma.$transaction(async (tx) => {
+      await tx.$queryRaw`SELECT id FROM restaurant_tables WHERE id = ${id} FOR UPDATE`;
+      const table = await tx.restaurantTable.findUnique({ where: { id } });
+      if (!table) return { error: "Table not found.", status: 404 as const };
 
-    if (status === "AVAILABLE" || status === "CLEANING") {
-      const seated = await prisma.reservation.findFirst({
-        where: { tableId: id, date: todayISO(), status: "SEATED" },
-      });
-      if (seated && status === "AVAILABLE") {
-        return fail("This table still has seated guests. Complete the reservation first.", 409);
+      if (body.updatedAt && new Date(body.updatedAt).getTime() !== table.updatedAt.getTime()) {
+        return { error: "This table was updated by someone else. Refresh and try again.", status: 409 as const };
       }
-    }
+      if (body.fromStatus && body.fromStatus !== table.status) {
+        return { error: "This table was updated by someone else. Refresh and try again.", status: 409 as const };
+      }
 
-    const updated = await prisma.restaurantTable.update({ where: { id }, data: { status } });
-    await logActivity("TABLE_STATUS", `${user.name} marked ${updated.number} as ${status.toLowerCase()}.`);
-    if (status === "AVAILABLE") await refreshQueueNotifications();
-    return ok({ table: updated });
+      const seated = await tx.reservation.findMany({
+        where: { tableId: id, status: "SEATED" },
+      });
+
+      if (seated.length > 0 && status === "AVAILABLE") {
+        return { error: "This table still has seated guests. Complete the reservation first.", status: 409 as const };
+      }
+      if (seated.length > 0 && status === "RESERVED") {
+        return { error: "This table still has seated guests and cannot be marked reserved.", status: 409 as const };
+      }
+      if (table.status === "OCCUPIED" && status === "OCCUPIED" && seated.length > 0) {
+        return { table, unchanged: true };
+      }
+
+      if (status === "CLEANING" && seated.length > 0) {
+        for (const reservation of seated) {
+          await tx.reservation.update({ where: { id: reservation.id }, data: { status: "COMPLETED" } });
+        }
+      }
+
+      const updated = await tx.restaurantTable.update({ where: { id }, data: { status } });
+      return { table: updated, seatedIds: status === "CLEANING" ? seated.map((item) => item.id) : [] };
+    });
+
+    if ("error" in result && result.error) return fail(result.error, result.status);
+    if ("seatedIds" in result && result.seatedIds) {
+      for (const reservationId of result.seatedIds) await releaseTurnover(reservationId);
+    }
+    if (!("table" in result) || !result.table) return fail("Could not update table.", 500);
+
+    await logActivity("TABLE_STATUS", `${user.name} marked ${result.table.number} as ${status.toLowerCase()}.`);
+    await refreshQueueQuietly();
+    return ok({ table: result.table });
   } catch (error) {
     return serverError(error);
   }

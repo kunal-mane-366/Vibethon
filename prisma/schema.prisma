@@ -60,6 +60,7 @@ model RestaurantTable {
   createdAt    DateTime     @default(now())
   updatedAt    DateTime     @updatedAt
   reservations Reservation[]
+  turnovers    TableTurnover[]
 
   @@index([status])
   @@index([capacity])
@@ -95,8 +96,13 @@ model Reservation {
   specialRequests String?
   status          ReservationStatus  @default(CONFIRMED)
   source          String             @default("ONLINE")
+  seatedAt        DateTime?
+  expectedReleaseAt DateTime?
+  actualReleasedAt DateTime?
+  diningDurationMinutes Int?
   createdAt       DateTime           @default(now())
   updatedAt       DateTime           @updatedAt
+  turnover        TableTurnover?
 
   @@index([date, startTime])
   @@index([tableId, date])
@@ -148,6 +154,27 @@ model QueueNotification {
   @@unique([entryId, event, channel])
   @@index([entryId])
   @@map("queue_notifications")
+}
+
+model TableTurnover {
+  id                     String           @id @default(cuid())
+  reservationId          String           @unique
+  reservation            Reservation      @relation(fields: [reservationId], references: [id])
+  tableId                String
+  table                  RestaurantTable  @relation(fields: [tableId], references: [id])
+  seatedAt               DateTime
+  expectedReleaseAt      DateTime
+  actualReleasedAt       DateTime?
+  diningDurationMinutes  Int
+  alert15At              DateTime?
+  alert5At               DateTime?
+  alertReachedAt         DateTime?
+  version                Int              @default(1)
+  createdAt              DateTime         @default(now())
+  updatedAt              DateTime         @updatedAt
+
+  @@index([tableId])
+  @@map("table_turnovers")
 }
 
 model ActivityLog {

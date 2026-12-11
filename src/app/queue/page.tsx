@@ -1,13 +1,11 @@
 "use client";
 
 import { FormEvent, useState } from "react";
-import { useRouter } from "next/navigation";
 import { PublicHeader } from "@/components/PublicHeader";
 import { PublicFooter } from "@/components/PublicFooter";
 import { Notice } from "@/components/Notice";
 
 export default function QueueJoinPage() {
-  const router = useRouter();
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [guests, setGuests] = useState(2);
@@ -29,7 +27,7 @@ export default function QueueJoinPage() {
       });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || "Could not join the queue.");
-      router.push(data.entry.queueUrl);
+      window.location.assign(data.entry.queueUrl);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not join the queue.");
     } finally {

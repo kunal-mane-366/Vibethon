@@ -4,6 +4,7 @@ import { requireStaff } from "@/lib/auth";
 import { createReservation, AppError, isConflictError } from "@/lib/reservations";
 import { logActivity } from "@/lib/activity";
 import { todayISO, nowTime } from "@/lib/time";
+import { refreshQueueQuietly } from "@/lib/queue";
 
 export async function POST(req: NextRequest) {
   try {
@@ -20,10 +21,12 @@ export async function POST(req: NextRequest) {
       tableId: body.tableId,
       specialRequests: body.specialRequests,
       source: "WALK_IN",
+      diningDurationMinutes: body.diningDurationMinutes,
       immediate: true,
       allowPast: true,
       status: "SEATED",
     });
+    await refreshQueueQuietly();
     await logActivity("WALK_IN", `${user.name} seated walk-in ${reservation.customer.name} at ${reservation.table?.number}.`);
     return ok({ reservation }, 201);
   } catch (error) {

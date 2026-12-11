@@ -172,6 +172,14 @@ async function recordEvent(
   }
 }
 
+export async function refreshQueueQuietly() {
+  try {
+    await refreshQueueNotifications();
+  } catch (error) {
+    console.error(error);
+  }
+}
+
 export async function refreshQueueNotifications() {
   const queue = await waitingQueue();
   for (const entry of queue) {

@@ -6,7 +6,15 @@ import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { EmptyState, Notice } from "@/components/Notice";
 import { api } from "@/lib/api";
 
-type Table = { id: string; number: string; capacity: number; zone: string; status: string };
+type Table = {
+  id: string;
+  number: string;
+  capacity: number;
+  zone: string;
+  status: string;
+  updatedAt: string;
+  turnover?: { remainingMs: number | null } | null;
+};
 
 export default function TablesPage() {
   const [tables, setTables] = useState<Table[]>([]);
@@ -56,8 +64,12 @@ export default function TablesPage() {
 
   async function setStatus(id: string, status: string) {
     setError("");
+    const current = tables.find((table) => table.id === id);
     try {
-      await api(`/api/v1/tables/${id}/status`, { method: "PATCH", body: JSON.stringify({ status }) });
+      await api(`/api/v1/tables/${id}/status`, {
+        method: "PATCH",
+        body: JSON.stringify({ status, updatedAt: current?.updatedAt, fromStatus: current?.status }),
+      });
       setMessage("Table status updated.");
       await load();
     } catch (err) {
@@ -99,6 +111,11 @@ export default function TablesPage() {
               <StatusBadge value={table.status} />
             </div>
             <p className="text-sm">{table.zone} · {table.capacity} seats</p>
+            {table.status === "OCCUPIED" && table.turnover?.remainingMs != null && (
+              <p className="mt-1 text-sm font-semibold">
+                Remaining {Math.max(0, Math.floor(table.turnover.remainingMs / 60000))} min estimate
+              </p>
+            )}
             <label className="mt-3 grid gap-1 text-sm">Capacity
               <input
                 className="field"

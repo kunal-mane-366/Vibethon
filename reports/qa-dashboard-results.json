@@ -14,13 +14,13 @@
   {
     "id": "DASH-03",
     "scenario": "Upcoming limited to 5",
-    "actual": "count 3",
+    "actual": "count 4",
     "status": "Passed"
   },
   {
     "id": "DASH-04",
     "scenario": "Upcoming entries include time, name, guests, table, status",
-    "actual": "id,code,customerId,tableId,date,startTime,endTime,durationMinutes,guests,specialRequests,status,source,createdAt,updatedAt,customer,table",
+    "actual": "id,code,customerId,tableId,date,startTime,endTime,durationMinutes,guests,specialRequests,status,source,seatedAt,expectedReleaseAt,actualReleasedAt,diningDurationMinutes,createdAt,updatedAt,customer,table",
     "status": "Passed"
   },
   {
@@ -80,7 +80,7 @@
   {
     "id": "DASH-14",
     "scenario": "History returns pagination totals",
-    "actual": "total 15 pages 2",
+    "actual": "total 17 pages 2",
     "status": "Passed"
   },
   {
@@ -92,7 +92,7 @@
   {
     "id": "DASH-16",
     "scenario": "History pagination returns a different page",
-    "actual": "page 2 first SF-J2UTZN",
+    "actual": "page 2 first SF-S6XV7Y",
     "status": "Passed"
   },
   {
@@ -122,7 +122,7 @@
   {
     "id": "DASH-21",
     "scenario": "Filter by reservation date",
-    "actual": "count 4",
+    "actual": "count 7",
     "status": "Passed"
   },
   {
@@ -158,7 +158,7 @@
   {
     "id": "DASH-27",
     "scenario": "Long name with special characters is accepted",
-    "actual": "201 SF-27WPE3",
+    "actual": "201 SF-BKTGCS",
     "status": "Passed"
   },
   {
@@ -170,7 +170,7 @@
   {
     "id": "DASH-29",
     "scenario": "Reservation management list still works",
-    "actual": "count 22",
+    "actual": "count 34",
     "status": "Passed"
   }
 ]

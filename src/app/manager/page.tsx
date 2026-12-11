@@ -8,6 +8,7 @@ import { EmptyState, Notice } from "@/components/Notice";
 import { SafeText } from "@/components/SafeText";
 import { api } from "@/lib/api";
 import { formatTimeLabel, todayISO } from "@/lib/time";
+import { TurnoverMonitor } from "@/components/TurnoverMonitor";
 
 type ReservationRow = {
   id: string;
@@ -87,6 +88,8 @@ export default function ManagerPage() {
           </div>
         ))}
       </div>
+
+      <TurnoverMonitor />
 
       <div className="grid gap-4 xl:grid-cols-[1.15fr_0.85fr]">
         <section className="rounded-3xl bg-white p-5 shadow-card">

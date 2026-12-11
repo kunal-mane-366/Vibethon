@@ -5,6 +5,7 @@ import { requireStaff } from "@/lib/auth";
 import { logActivity } from "@/lib/activity";
 import { TABLE_STATUSES } from "@/lib/constants";
 import { refreshTableStatus } from "@/lib/seating";
+import { refreshQueueQuietly } from "@/lib/queue";
 
 export async function PATCH(req: NextRequest, context: { params: Promise<{ id: string }> }) {
   try {
@@ -39,6 +40,7 @@ export async function PATCH(req: NextRequest, context: { params: Promise<{ id: s
     if (body.status === "AVAILABLE") {
       await refreshTableStatus(prisma, id);
     }
+    await refreshQueueQuietly();
     await logActivity("TABLE_UPDATED", `${user.name} updated table ${updated.number}.`);
     const fresh = await prisma.restaurantTable.findUnique({ where: { id } });
     return ok({ table: fresh });
@@ -59,6 +61,7 @@ export async function DELETE(_req: NextRequest, context: { params: Promise<{ id:
     if (active > 0) return fail("This table still has active reservations and cannot be removed.", 409);
     await prisma.reservation.updateMany({ where: { tableId: id }, data: { tableId: null } });
     await prisma.restaurantTable.delete({ where: { id } });
+    await refreshQueueQuietly();
     await logActivity("TABLE_REMOVED", `${user.name} removed a table.`);
     return ok({ success: true });
   } catch (error) {

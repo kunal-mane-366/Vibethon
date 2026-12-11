@@ -37,7 +37,7 @@ export async function GET() {
     const waiting = await prisma.waitingListEntry.count({ where: { status: "WAITING" } });
     const waitingPreview = await prisma.waitingListEntry.findMany({
       where: { status: "WAITING" },
-      orderBy: { arrivedAt: "asc" },
+      orderBy: [{ priority: "desc" }, { arrivedAt: "asc" }],
       take: 4,
     });
     const checkedIn = todayReservations.filter((r) => r.status === "CHECKED_IN" || r.status === "SEATED").length;

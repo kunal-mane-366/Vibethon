@@ -2,7 +2,7 @@ import { NextRequest } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { fail, ok, serverError } from "@/lib/http";
 import { isValidGuests, isValidName, isValidPhone } from "@/lib/validation";
-import { estimateQueueWait, refreshQueueNotifications, uniqueQueueTokens } from "@/lib/queue";
+import { ensureQueueIdentity, estimateQueueWait, refreshQueueNotifications, uniqueQueueTokens } from "@/lib/queue";
 
 export async function POST(req: NextRequest) {
   try {
@@ -16,11 +16,14 @@ export async function POST(req: NextRequest) {
     if (!isValidGuests(guests)) return fail("Guest count must be between 1 and 20.");
 
     const duplicate = await prisma.waitingListEntry.findFirst({ where: { phone, status: "WAITING" } });
-    if (duplicate?.accessToken && duplicate.linkActive) {
-      return ok({
-        entry: { token: duplicate.token, accessToken: duplicate.accessToken, queueUrl: `/queue/${duplicate.accessToken}` },
-        existing: true,
-      });
+    if (duplicate) {
+      const ready = await ensureQueueIdentity(duplicate.id);
+      if (ready?.accessToken) {
+        return ok({
+          entry: { token: ready.token, accessToken: ready.accessToken, queueUrl: `/queue/${ready.accessToken}` },
+          existing: true,
+        });
+      }
     }
 
     let customer = await prisma.customer.findFirst({ where: { phone } });

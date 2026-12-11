@@ -33,6 +33,7 @@ export default function ReservationsPage() {
   const [edit, setEdit] = useState<Reservation | null>(null);
   const [pendingCancel, setPendingCancel] = useState<string | null>(null);
   const [pendingAction, setPendingAction] = useState<{ id: string; action: string; label: string } | null>(null);
+  const [diningDuration, setDiningDuration] = useState(50);
 
   async function load() {
     setLoading(true);
@@ -58,7 +59,10 @@ export default function ReservationsPage() {
     setError("");
     setMessage("");
     try {
-      await api(`/api/v1/reservations/${id}/action`, { method: "POST", body: JSON.stringify({ action }) });
+      await api(`/api/v1/reservations/${id}/action`, {
+        method: "POST",
+        body: JSON.stringify(action === "seat" ? { action, diningDurationMinutes: diningDuration } : { action }),
+      });
       setMessage("Reservation status updated.");
       await load();
     } catch (err) {
@@ -122,6 +126,14 @@ export default function ReservationsPage() {
           ))}
         </select>
         <button onClick={() => load().catch((err) => setError(err.message))} className="rounded-full bg-forest-800 px-4 py-2 text-sm font-semibold text-cream-50">Search</button>
+        <label className="flex items-center gap-2 text-sm">
+          Dining minutes
+          <select className="field w-24" value={diningDuration} onChange={(e) => setDiningDuration(Number(e.target.value))}>
+            <option value={40}>40</option>
+            <option value={50}>50</option>
+            <option value={60}>60</option>
+          </select>
+        </label>
       </div>
       {error && <Notice tone="error">{error}</Notice>}
       {message && <Notice tone="success">{message}</Notice>}

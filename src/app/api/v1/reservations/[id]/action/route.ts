@@ -5,6 +5,8 @@ import { requireStaff } from "@/lib/auth";
 import { refreshTableStatus } from "@/lib/seating";
 import { logActivity } from "@/lib/activity";
 import { todayISO } from "@/lib/time";
+import { refreshQueueQuietly } from "@/lib/queue";
+import { releaseTurnover, startTurnover } from "@/lib/turnover";
 
 const ACTIONS: Record<string, { status: "CHECKED_IN" | "SEATED" | "COMPLETED" | "NO_SHOW" | "CONFIRMED"; from: string[] }> = {
   "check-in": { status: "CHECKED_IN", from: ["PENDING", "CONFIRMED"] },
@@ -52,6 +54,13 @@ export async function POST(req: NextRequest, context: { params: Promise<{ id: st
       include: { customer: true, table: true },
     });
 
+    if (action.status === "SEATED") {
+      await startTurnover(id, body.diningDurationMinutes);
+    }
+    if (action.status === "COMPLETED") {
+      await releaseTurnover(id);
+    }
+
     if (reservation.tableId) {
       if (action.status === "SEATED") {
         await prisma.restaurantTable.update({ where: { id: reservation.tableId }, data: { status: "OCCUPIED" } });
@@ -66,6 +75,7 @@ export async function POST(req: NextRequest, context: { params: Promise<{ id: st
       }
     }
 
+    await refreshQueueQuietly();
     await logActivity(
       `RESERVATION_${action.status}`,
       `${user.name} marked ${reservation.customer.name} (${reservation.code}) as ${action.status.replace("_", " ").toLowerCase()}.`,

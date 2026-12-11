@@ -5,6 +5,7 @@ import { addMinutes, isPastSlot, isValidDate, isValidTime } from "./time";
 import { isValidEmail, isValidGuests, isValidName, isValidPhone, makeReservationCode } from "./validation";
 import { findOverlaps, lockTable, recommendTables, refreshTableStatus } from "./seating";
 import { logActivity } from "./activity";
+import { startTurnover } from "./turnover";
 
 export class AppError extends Error {
   status: number;
@@ -32,6 +33,7 @@ type CreateInput = {
   tableId?: string;
   specialRequests?: string;
   durationMinutes?: number;
+  diningDurationMinutes?: number;
   source?: string;
   status?: ReservationStatus;
   allowPast?: boolean;
@@ -74,7 +76,7 @@ export async function createReservation(input: CreateInput) {
 
   const endTime = addMinutes(startTime, duration);
 
-  return prisma.$transaction(
+  const created = await prisma.$transaction(
     async (tx) => {
       let tableId = input.tableId || "";
       if (!tableId) {
@@ -153,10 +155,18 @@ export async function createReservation(input: CreateInput) {
     },
     { isolationLevel: Prisma.TransactionIsolationLevel.Serializable },
   );
+  if (created.status === "SEATED") {
+    await startTurnover(created.id, input.diningDurationMinutes);
+    return prisma.reservation.findUniqueOrThrow({
+      where: { id: created.id },
+      include: { customer: true, table: true },
+    });
+  }
+  return created;
 }
 
 export async function assignTable(reservationId: string, tableId: string, actor = "Staff") {
-  return prisma.$transaction(
+  const assigned = await prisma.$transaction(
     async (tx) => {
       const reservation = await tx.reservation.findUnique({
         where: { id: reservationId },
@@ -204,6 +214,9 @@ export async function assignTable(reservationId: string, tableId: string, actor 
       if (conflicts.length > 0) {
         throw new AppError(`Table ${table.number} is already reserved for an overlapping time.`, 409);
       }
+      if (table.status === "OCCUPIED" && reservation.tableId !== tableId) {
+        throw new AppError(`Table ${table.number} is occupied and cannot be assigned.`, 409);
+      }
       if (table.status === "OCCUPIED" && reservation.status === "SEATED" && reservation.tableId !== tableId) {
         throw new AppError(`Table ${table.number} is occupied.`, 409);
       }
@@ -234,4 +247,6 @@ export async function assignTable(reservationId: string, tableId: string, actor 
     },
     { isolationLevel: Prisma.TransactionIsolationLevel.Serializable },
   );
+  if (assigned.status === "SEATED") await startTurnover(assigned.id);
+  return assigned;
 }
