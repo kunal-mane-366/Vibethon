@@ -1,0 +1,19 @@
+import type { Metadata } from "next";
+import { Fraunces, Outfit } from "next/font/google";
+import "./globals.css";
+
+const display = Fraunces({ subsets: ["latin"], variable: "--font-display" });
+const sans = Outfit({ subsets: ["latin"], variable: "--font-sans" });
+
+export const metadata: Metadata = {
+  title: "SeatFlow · Smart Reservations. Smarter Seating.",
+  description: "Restaurant reservations and smart seating management.",
+};
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <html lang="en">
+      <body className={`${display.variable} ${sans.variable} font-sans antialiased`}>{children}</body>
+    </html>
+  );
+}

@@ -1,0 +1,176 @@
+[
+  {
+    "id": "DASH-01",
+    "scenario": "Manager login",
+    "actual": "200 MANAGER",
+    "status": "Passed"
+  },
+  {
+    "id": "DASH-02",
+    "scenario": "Dashboard loads",
+    "actual": "200",
+    "status": "Passed"
+  },
+  {
+    "id": "DASH-03",
+    "scenario": "Upcoming limited to 5",
+    "actual": "count 3",
+    "status": "Passed"
+  },
+  {
+    "id": "DASH-04",
+    "scenario": "Upcoming entries include time, name, guests, table, status",
+    "actual": "id,code,customerId,tableId,date,startTime,endTime,durationMinutes,guests,specialRequests,status,source,createdAt,updatedAt,customer,table",
+    "status": "Passed"
+  },
+  {
+    "id": "DASH-05",
+    "scenario": "Upcoming excludes raw security payloads",
+    "actual": "no payload",
+    "status": "Passed"
+  },
+  {
+    "id": "DASH-06",
+    "scenario": "Recent activity limited to 6",
+    "actual": "count 6",
+    "status": "Passed"
+  },
+  {
+    "id": "DASH-07",
+    "scenario": "Activity does not expose raw script payloads",
+    "actual": "masked or absent",
+    "status": "Passed"
+  },
+  {
+    "id": "DASH-08",
+    "scenario": "Total tables match live records",
+    "actual": "10 vs 10",
+    "status": "Passed"
+  },
+  {
+    "id": "DASH-09",
+    "scenario": "Available count matches live records",
+    "actual": "5",
+    "status": "Passed"
+  },
+  {
+    "id": "DASH-10",
+    "scenario": "Occupied count matches live records",
+    "actual": "2",
+    "status": "Passed"
+  },
+  {
+    "id": "DASH-11",
+    "scenario": "Waiting preview is compact",
+    "actual": "count 3",
+    "status": "Passed"
+  },
+  {
+    "id": "DASH-12",
+    "scenario": "History requires staff login",
+    "actual": "401",
+    "status": "Passed"
+  },
+  {
+    "id": "DASH-13",
+    "scenario": "History default page size is 10",
+    "actual": "size 10 rows 10",
+    "status": "Passed"
+  },
+  {
+    "id": "DASH-14",
+    "scenario": "History returns pagination totals",
+    "actual": "total 15 pages 2",
+    "status": "Passed"
+  },
+  {
+    "id": "DASH-15",
+    "scenario": "Demo history excludes identified test records",
+    "actual": "demo only",
+    "status": "Passed"
+  },
+  {
+    "id": "DASH-16",
+    "scenario": "History pagination returns a different page",
+    "actual": "page 2 first SF-J2UTZN",
+    "status": "Passed"
+  },
+  {
+    "id": "DASH-17",
+    "scenario": "Records per page selector supports 15",
+    "actual": "size 15 rows 15",
+    "status": "Passed"
+  },
+  {
+    "id": "DASH-18",
+    "scenario": "Search by customer name",
+    "actual": "count 1",
+    "status": "Passed"
+  },
+  {
+    "id": "DASH-19",
+    "scenario": "Search by booking ID",
+    "actual": "SF-FUTURE1",
+    "status": "Passed"
+  },
+  {
+    "id": "DASH-20",
+    "scenario": "Search by phone number",
+    "actual": "count 1",
+    "status": "Passed"
+  },
+  {
+    "id": "DASH-21",
+    "scenario": "Filter by reservation date",
+    "actual": "count 4",
+    "status": "Passed"
+  },
+  {
+    "id": "DASH-22",
+    "scenario": "Filter by status",
+    "actual": "count 10",
+    "status": "Passed"
+  },
+  {
+    "id": "DASH-23",
+    "scenario": "Filter by booking type",
+    "actual": "count 10",
+    "status": "Passed"
+  },
+  {
+    "id": "DASH-24",
+    "scenario": "Test records remain accessible to staff",
+    "actual": "count 10",
+    "status": "Passed"
+  },
+  {
+    "id": "DASH-25",
+    "scenario": "Security-test names remain stored as text and searchable",
+    "actual": "Robert'); DROP TABLE customers;--",
+    "status": "Passed"
+  },
+  {
+    "id": "DASH-26",
+    "scenario": "History can sort by date ascending",
+    "actual": "2026-12-11,2026-12-11,2026-12-11,2026-12-11,2026-12-11,2026-12-11,2026-12-11,2026-12-11,2026-12-11,2026-12-11",
+    "status": "Passed"
+  },
+  {
+    "id": "DASH-27",
+    "scenario": "Long name with special characters is accepted",
+    "actual": "201 SF-27WPE3",
+    "status": "Passed"
+  },
+  {
+    "id": "DASH-28",
+    "scenario": "Special characters are stored as text",
+    "actual": "<script>alert(1)</script> & family",
+    "status": "Passed"
+  },
+  {
+    "id": "DASH-29",
+    "scenario": "Reservation management list still works",
+    "actual": "count 22",
+    "status": "Passed"
+  }
+]

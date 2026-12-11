@@ -1,0 +1,983 @@
+[
+  {
+    "id": "TC-M1-01",
+    "module": "Customer Reservation",
+    "scenario": "Open reservation page without customer login",
+    "expected": "Page loads without login",
+    "actual": "status 200",
+    "status": "Passed",
+    "remarks": ""
+  },
+  {
+    "id": "TC-M1-02",
+    "module": "Customer Reservation",
+    "scenario": "Create reservation with valid details and optional email omitted",
+    "expected": "Reservation created with booking ID",
+    "actual": "201 SF-WXB23A",
+    "status": "Passed",
+    "remarks": ""
+  },
+  {
+    "id": "TC-M1-03",
+    "module": "Customer Reservation",
+    "scenario": "Submit reservation with empty name",
+    "expected": "Rejected",
+    "actual": "400 Customer name is required.",
+    "status": "Passed",
+    "remarks": ""
+  },
+  {
+    "id": "TC-M1-04",
+    "module": "Customer Reservation",
+    "scenario": "Submit reservation with empty phone",
+    "expected": "Rejected",
+    "actual": "400 Please enter a valid phone number.",
+    "status": "Passed",
+    "remarks": ""
+  },
+  {
+    "id": "TC-M1-05",
+    "module": "Customer Reservation",
+    "scenario": "Enter invalid phone number",
+    "expected": "Rejected",
+    "actual": "400 Please enter a valid phone number.",
+    "status": "Passed",
+    "remarks": ""
+  },
+  {
+    "id": "TC-M1-06",
+    "module": "Customer Reservation",
+    "scenario": "Enter invalid email",
+    "expected": "Rejected",
+    "actual": "400 Please enter a valid email address.",
+    "status": "Passed",
+    "remarks": ""
+  },
+  {
+    "id": "TC-M1-07",
+    "module": "Customer Reservation",
+    "scenario": "Select past reservation date",
+    "expected": "Rejected",
+    "actual": "400 Reservations cannot be made for a past date or time.",
+    "status": "Passed",
+    "remarks": ""
+  },
+  {
+    "id": "TC-M1-08",
+    "module": "Customer Reservation",
+    "scenario": "Select current date",
+    "expected": "Availability response returned",
+    "actual": "200 recommended T1",
+    "status": "Passed",
+    "remarks": ""
+  },
+  {
+    "id": "TC-M1-09",
+    "module": "Customer Reservation",
+    "scenario": "Select future date",
+    "expected": "Tables returned",
+    "actual": "200 T2",
+    "status": "Passed",
+    "remarks": ""
+  },
+  {
+    "id": "TC-M1-10",
+    "module": "Customer Reservation",
+    "scenario": "Select invalid guest count",
+    "expected": "Rejected",
+    "actual": "400 Guest count must be between 1 and 20.",
+    "status": "Passed",
+    "remarks": ""
+  },
+  {
+    "id": "TC-M1-11",
+    "module": "Customer Reservation",
+    "scenario": "Select a time when no table is available",
+    "expected": "Clear message",
+    "actual": "No suitable table is available for 20 guests at this time. Try another time or join the waiting list.",
+    "status": "Passed",
+    "remarks": ""
+  },
+  {
+    "id": "TC-M1-12",
+    "module": "Customer Reservation",
+    "scenario": "Create reservation for two guests",
+    "expected": "Created on suitable table",
+    "actual": "201 T1 cap 2",
+    "status": "Passed",
+    "remarks": ""
+  },
+  {
+    "id": "TC-M1-13",
+    "module": "Customer Reservation",
+    "scenario": "Create reservation for four guests",
+    "expected": "Created on table of at least 4",
+    "actual": "201 T3 cap 4",
+    "status": "Passed",
+    "remarks": ""
+  },
+  {
+    "id": "TC-M1-14",
+    "module": "Customer Reservation",
+    "scenario": "Create reservation exceeding available capacity",
+    "expected": "Rejected",
+    "actual": "400 Table T1 seats 2 and cannot take 6 guests.",
+    "status": "Passed",
+    "remarks": ""
+  },
+  {
+    "id": "TC-M1-15",
+    "module": "Customer Reservation",
+    "scenario": "Verify booking confirmation",
+    "expected": "Booking details returned",
+    "actual": "200 QA-Two Guests",
+    "status": "Passed",
+    "remarks": ""
+  },
+  {
+    "id": "TC-M1-16",
+    "module": "Customer Reservation",
+    "scenario": "Verify unique booking ID",
+    "expected": "Codes differ and start with SF-",
+    "actual": "SF-CPQYDY / SF-7J7UTV",
+    "status": "Passed",
+    "remarks": ""
+  },
+  {
+    "id": "TC-M1-17",
+    "module": "Customer Reservation",
+    "scenario": "Refresh page and verify booking persistence",
+    "expected": "Lookup returns saved booking",
+    "actual": "200 SF-CPQYDY",
+    "status": "Passed",
+    "remarks": ""
+  },
+  {
+    "id": "TC-M1-18",
+    "module": "Customer Reservation",
+    "scenario": "Modify an existing booking",
+    "expected": "Start time updated",
+    "actual": "200 16:00",
+    "status": "Passed",
+    "remarks": ""
+  },
+  {
+    "id": "TC-M1-19",
+    "module": "Customer Reservation",
+    "scenario": "Cancel an existing booking",
+    "expected": "Status CANCELLED",
+    "actual": "200 CANCELLED",
+    "status": "Passed",
+    "remarks": ""
+  },
+  {
+    "id": "TC-M1-20",
+    "module": "Customer Reservation",
+    "scenario": "Verify cancelled booking does not block the table",
+    "expected": "Same table can be booked again",
+    "actual": "201 T3",
+    "status": "Passed",
+    "remarks": ""
+  },
+  {
+    "id": "TC-M2-01",
+    "module": "Smart Seating",
+    "scenario": "Two guests should get the smallest suitable available table",
+    "expected": "Capacity 2 when available",
+    "actual": "T1 cap 2",
+    "status": "Passed",
+    "remarks": ""
+  },
+  {
+    "id": "TC-M2-02",
+    "module": "Smart Seating",
+    "scenario": "Three guests should get a table with sufficient capacity",
+    "expected": "Capacity at least 3 and smallest suitable",
+    "actual": "T3 cap 4",
+    "status": "Passed",
+    "remarks": ""
+  },
+  {
+    "id": "TC-M2-03",
+    "module": "Smart Seating",
+    "scenario": "Four guests should get an appropriate table",
+    "expected": "Capacity at least 4",
+    "actual": "T3 cap 4",
+    "status": "Passed",
+    "remarks": ""
+  },
+  {
+    "id": "TC-M2-04",
+    "module": "Smart Seating",
+    "scenario": "Eight guests should get a suitable table if available",
+    "expected": "Capacity at least 8",
+    "actual": "T6 cap 8",
+    "status": "Passed",
+    "remarks": ""
+  },
+  {
+    "id": "TC-M2-05",
+    "module": "Smart Seating",
+    "scenario": "Smaller tables should be preferred when suitable",
+    "expected": "3 guests prefer capacity 4 over larger",
+    "actual": "cap 4",
+    "status": "Passed",
+    "remarks": ""
+  },
+  {
+    "id": "TC-AUTH-01",
+    "module": "Security",
+    "scenario": "Staff login",
+    "expected": "Staff session created",
+    "actual": "200 STAFF",
+    "status": "Passed",
+    "remarks": ""
+  },
+  {
+    "id": "TC-M2-06",
+    "module": "Smart Seating",
+    "scenario": "Occupied tables should not be allocated",
+    "expected": "Rejected",
+    "actual": "409 Table T10 is occupied and cannot be assigned.",
+    "status": "Passed",
+    "remarks": ""
+  },
+  {
+    "id": "TC-M2-07",
+    "module": "Smart Seating",
+    "scenario": "Reserved tables should not be allocated for overlapping time slots",
+    "expected": "Second booking rejected",
+    "actual": "409 Table T1 is already reserved for an overlapping time. Please choose another table or time.",
+    "status": "Passed",
+    "remarks": ""
+  },
+  {
+    "id": "TC-M2-08",
+    "module": "Smart Seating",
+    "scenario": "Cleaning tables should not be allocated",
+    "expected": "Rejected",
+    "actual": "409 Table T1 is cleaning and cannot be assigned.",
+    "status": "Passed",
+    "remarks": ""
+  },
+  {
+    "id": "TC-M2-09",
+    "module": "Smart Seating",
+    "scenario": "No available table should show an appropriate message",
+    "expected": "Message shown",
+    "actual": "No suitable table is available for 20 guests at this time. Try another time or join the waiting list.",
+    "status": "Passed",
+    "remarks": ""
+  },
+  {
+    "id": "TC-M2-10",
+    "module": "Smart Seating",
+    "scenario": "Verify manual table reassignment",
+    "expected": "Reservation moves or reports a safe conflict",
+    "actual": "200 T10",
+    "status": "Passed",
+    "remarks": ""
+  },
+  {
+    "id": "TC-M2-11",
+    "module": "Smart Seating",
+    "scenario": "Verify table capacity restrictions",
+    "expected": "Rejected when guests exceed capacity",
+    "actual": "400 Table T1 seats 2 and cannot take 8 guests.",
+    "status": "Passed",
+    "remarks": ""
+  },
+  {
+    "id": "TC-M2-12",
+    "module": "Smart Seating",
+    "scenario": "Verify allocation after reservation cancellation",
+    "expected": "A table is recommended again",
+    "actual": "T1",
+    "status": "Passed",
+    "remarks": ""
+  },
+  {
+    "id": "TC-M3-01",
+    "module": "Reservation Management",
+    "scenario": "View all reservations",
+    "expected": "List returned",
+    "actual": "count 11",
+    "status": "Passed",
+    "remarks": ""
+  },
+  {
+    "id": "TC-M3-02",
+    "module": "Reservation Management",
+    "scenario": "Search by customer name",
+    "expected": "Matching records",
+    "actual": "count 1",
+    "status": "Passed",
+    "remarks": ""
+  },
+  {
+    "id": "TC-M3-03",
+    "module": "Reservation Management",
+    "scenario": "Search by phone number",
+    "expected": "Matching records",
+    "actual": "count 1",
+    "status": "Passed",
+    "remarks": ""
+  },
+  {
+    "id": "TC-M3-04",
+    "module": "Reservation Management",
+    "scenario": "Search by booking ID",
+    "expected": "Matching booking",
+    "actual": "SF-CPQYDY",
+    "status": "Passed",
+    "remarks": ""
+  },
+  {
+    "id": "TC-M3-05",
+    "module": "Reservation Management",
+    "scenario": "Filter by date",
+    "expected": "Only selected date",
+    "actual": "count 5",
+    "status": "Passed",
+    "remarks": ""
+  },
+  {
+    "id": "TC-M3-06",
+    "module": "Reservation Management",
+    "scenario": "Filter by reservation status",
+    "expected": "Only cancelled",
+    "actual": "count 6",
+    "status": "Passed",
+    "remarks": ""
+  },
+  {
+    "id": "TC-M3-07",
+    "module": "Reservation Management",
+    "scenario": "Update reservation",
+    "expected": "Guest count updated",
+    "actual": "200 3",
+    "status": "Passed",
+    "remarks": ""
+  },
+  {
+    "id": "TC-M3-08",
+    "module": "Reservation Management",
+    "scenario": "Cancel reservation",
+    "expected": "Cancelled",
+    "actual": "200 CANCELLED",
+    "status": "Passed",
+    "remarks": ""
+  },
+  {
+    "id": "TC-M3-09",
+    "module": "Reservation Management",
+    "scenario": "Check-in customer",
+    "expected": "CHECKED_IN",
+    "actual": "200 CHECKED_IN",
+    "status": "Passed",
+    "remarks": ""
+  },
+  {
+    "id": "TC-M3-10",
+    "module": "Reservation Management",
+    "scenario": "Mark customer as seated",
+    "expected": "SEATED",
+    "actual": "200 SEATED",
+    "status": "Passed",
+    "remarks": ""
+  },
+  {
+    "id": "TC-M3-11",
+    "module": "Reservation Management",
+    "scenario": "Complete reservation",
+    "expected": "COMPLETED",
+    "actual": "200 COMPLETED",
+    "status": "Passed",
+    "remarks": ""
+  },
+  {
+    "id": "TC-M3-12",
+    "module": "Reservation Management",
+    "scenario": "Mark no-show",
+    "expected": "NO_SHOW",
+    "actual": "200 NO_SHOW",
+    "status": "Passed",
+    "remarks": ""
+  },
+  {
+    "id": "TC-M3-13",
+    "module": "Reservation Management",
+    "scenario": "Verify status changes",
+    "expected": "Check-in, seat, complete, no-show statuses recorded",
+    "actual": "CHECKED_IN, SEATED, COMPLETED, NO_SHOW",
+    "status": "Passed",
+    "remarks": ""
+  },
+  {
+    "id": "TC-M3-14",
+    "module": "Reservation Management",
+    "scenario": "Verify database updates",
+    "expected": "Completed status persists",
+    "actual": "COMPLETED",
+    "status": "Passed",
+    "remarks": ""
+  },
+  {
+    "id": "TC-M4-01",
+    "module": "Walk-in Guest",
+    "scenario": "Add walk-in customer",
+    "expected": "Seated walk-in created",
+    "actual": "201 T8",
+    "status": "Passed",
+    "remarks": ""
+  },
+  {
+    "id": "TC-M4-02",
+    "module": "Walk-in Guest",
+    "scenario": "Submit without customer name",
+    "expected": "Rejected",
+    "actual": "400 Customer name is required.",
+    "status": "Passed",
+    "remarks": ""
+  },
+  {
+    "id": "TC-M4-03",
+    "module": "Walk-in Guest",
+    "scenario": "Submit without phone number",
+    "expected": "Rejected",
+    "actual": "400 Please enter a valid phone number.",
+    "status": "Passed",
+    "remarks": ""
+  },
+  {
+    "id": "TC-M4-04",
+    "module": "Walk-in Guest",
+    "scenario": "Enter invalid guest count",
+    "expected": "Rejected",
+    "actual": "400 Guest count must be between 1 and 20.",
+    "status": "Passed",
+    "remarks": ""
+  },
+  {
+    "id": "TC-M4-05",
+    "module": "Walk-in Guest",
+    "scenario": "Verify automatic table allocation",
+    "expected": "Table assigned",
+    "actual": "T8",
+    "status": "Passed",
+    "remarks": ""
+  },
+  {
+    "id": "TC-M4-06",
+    "module": "Walk-in Guest",
+    "scenario": "Verify no table availability",
+    "expected": "Clear error",
+    "actual": "409 No suitable table is available for 20 guests at this time. Try another time or join the waiting list.",
+    "status": "Passed",
+    "remarks": ""
+  },
+  {
+    "id": "TC-M4-07",
+    "module": "Walk-in Guest",
+    "scenario": "Verify double-booking prevention",
+    "expected": "Occupied table rejected",
+    "actual": "409 Table T8 is occupied and cannot be assigned.",
+    "status": "Passed",
+    "remarks": ""
+  },
+  {
+    "id": "TC-M4-08",
+    "module": "Walk-in Guest",
+    "scenario": "Verify table status after seating",
+    "expected": "OCCUPIED",
+    "actual": "T8 OCCUPIED",
+    "status": "Passed",
+    "remarks": ""
+  },
+  {
+    "id": "TC-M4-09",
+    "module": "Walk-in Guest",
+    "scenario": "Verify reservation record is saved",
+    "expected": "Walk-in code exists",
+    "actual": "SF-JNASG5 WALK_IN",
+    "status": "Passed",
+    "remarks": ""
+  },
+  {
+    "id": "TC-M5-01",
+    "module": "Floor Plan",
+    "scenario": "Verify all restaurant tables",
+    "expected": "Tables returned",
+    "actual": "count 10",
+    "status": "Passed",
+    "remarks": ""
+  },
+  {
+    "id": "TC-M5-02",
+    "module": "Floor Plan",
+    "scenario": "Verify table numbers",
+    "expected": "Numbers present",
+    "actual": "T1,T10,T2,T3,T4,T5,T6,T7,T8,T9",
+    "status": "Passed",
+    "remarks": ""
+  },
+  {
+    "id": "TC-M5-03",
+    "module": "Floor Plan",
+    "scenario": "Verify seating capacities",
+    "expected": "Capacities present",
+    "actual": "2,6,2,4,4,6,8,2,4,4",
+    "status": "Passed",
+    "remarks": ""
+  },
+  {
+    "id": "TC-M5-04",
+    "module": "Floor Plan",
+    "scenario": "Verify Available status",
+    "expected": "At least one available or statuses valid",
+    "actual": "CLEANING,OCCUPIED,OCCUPIED,CLEANING,OCCUPIED,OCCUPIED,AVAILABLE,CLEANING,OCCUPIED,AVAILABLE",
+    "status": "Passed",
+    "remarks": ""
+  },
+  {
+    "id": "TC-M5-05",
+    "module": "Floor Plan",
+    "scenario": "Verify Reserved status",
+    "expected": "Reserved status supported",
+    "actual": "No reserved table currently",
+    "status": "Passed",
+    "remarks": "Status value is supported even if none are reserved at this moment"
+  },
+  {
+    "id": "TC-M5-06",
+    "module": "Floor Plan",
+    "scenario": "Verify Occupied status",
+    "expected": "Occupied present",
+    "actual": "OCCUPIED present",
+    "status": "Passed",
+    "remarks": ""
+  },
+  {
+    "id": "TC-M5-07",
+    "module": "Floor Plan",
+    "scenario": "Verify Cleaning status",
+    "expected": "Cleaning status can be set",
+    "actual": "checked via status update",
+    "status": "Passed",
+    "remarks": ""
+  },
+  {
+    "id": "TC-M5-08",
+    "module": "Floor Plan",
+    "scenario": "Open individual table details",
+    "expected": "Table record available",
+    "actual": "T6",
+    "status": "Passed",
+    "remarks": ""
+  },
+  {
+    "id": "TC-M5-09",
+    "module": "Floor Plan",
+    "scenario": "Update table status",
+    "expected": "Status becomes CLEANING",
+    "actual": "200 CLEANING",
+    "status": "Passed",
+    "remarks": ""
+  },
+  {
+    "id": "TC-M5-10",
+    "module": "Floor Plan",
+    "scenario": "Verify status after refreshing",
+    "expected": "CLEANING persists",
+    "actual": "CLEANING",
+    "status": "Passed",
+    "remarks": ""
+  },
+  {
+    "id": "TC-M5-11",
+    "module": "Floor Plan",
+    "scenario": "Verify status synchronization with reservations",
+    "expected": "Walk-in table is occupied",
+    "actual": "OCCUPIED",
+    "status": "Passed",
+    "remarks": ""
+  },
+  {
+    "id": "TC-M6-01",
+    "module": "Waiting List",
+    "scenario": "Add customer to waiting list",
+    "expected": "Created",
+    "actual": "201",
+    "status": "Passed",
+    "remarks": ""
+  },
+  {
+    "id": "TC-M6-02",
+    "module": "Waiting List",
+    "scenario": "Add multiple customers",
+    "expected": "Second guest created",
+    "actual": "201",
+    "status": "Passed",
+    "remarks": ""
+  },
+  {
+    "id": "TC-M6-03",
+    "module": "Waiting List",
+    "scenario": "Verify queue position",
+    "expected": "Positions start at 1",
+    "actual": "1,2,3,4,5",
+    "status": "Passed",
+    "remarks": ""
+  },
+  {
+    "id": "TC-M6-04",
+    "module": "Waiting List",
+    "scenario": "Search waiting customer",
+    "expected": "QA-Wait Two is in queue",
+    "actual": "found",
+    "status": "Passed",
+    "remarks": ""
+  },
+  {
+    "id": "TC-M6-05",
+    "module": "Waiting List",
+    "scenario": "Remove customer",
+    "expected": "Removed from queue",
+    "actual": "200",
+    "status": "Passed",
+    "remarks": ""
+  },
+  {
+    "id": "TC-M6-06",
+    "module": "Waiting List",
+    "scenario": "Mark customer as seated",
+    "expected": "Seated or clear no-table message",
+    "actual": "200 T9",
+    "status": "Passed",
+    "remarks": ""
+  },
+  {
+    "id": "TC-M6-07",
+    "module": "Waiting List",
+    "scenario": "Verify waiting list count",
+    "expected": "Count is a number",
+    "actual": "count 3",
+    "status": "Passed",
+    "remarks": ""
+  },
+  {
+    "id": "TC-M6-08",
+    "module": "Waiting List",
+    "scenario": "Verify estimated waiting time",
+    "expected": "Estimate present and labelled",
+    "actual": "5 Estimated wait, not a guaranteed time",
+    "status": "Passed",
+    "remarks": ""
+  },
+  {
+    "id": "TC-M6-09",
+    "module": "Waiting List",
+    "scenario": "Handle no available table",
+    "expected": "Seat action returns success or a clear error",
+    "actual": "200 seated",
+    "status": "Passed",
+    "remarks": ""
+  },
+  {
+    "id": "TC-M6-10",
+    "module": "Waiting List",
+    "scenario": "Verify queue updates",
+    "expected": "Removed guest no longer waiting",
+    "actual": "removed",
+    "status": "Passed",
+    "remarks": ""
+  },
+  {
+    "id": "TC-M7-01",
+    "module": "Table Management",
+    "scenario": "View all tables",
+    "expected": "Tables listed",
+    "actual": "count 10",
+    "status": "Passed",
+    "remarks": ""
+  },
+  {
+    "id": "TC-M7-02",
+    "module": "Table Management",
+    "scenario": "Add table if supported",
+    "expected": "Table created",
+    "actual": "201 QA9",
+    "status": "Passed",
+    "remarks": ""
+  },
+  {
+    "id": "TC-M7-03",
+    "module": "Table Management",
+    "scenario": "Edit table details",
+    "expected": "Zone updated",
+    "actual": "200 QA Zone Updated",
+    "status": "Passed",
+    "remarks": ""
+  },
+  {
+    "id": "TC-M7-04",
+    "module": "Table Management",
+    "scenario": "Update table capacity",
+    "expected": "Capacity updated",
+    "actual": "5",
+    "status": "Passed",
+    "remarks": ""
+  },
+  {
+    "id": "TC-M7-05",
+    "module": "Table Management",
+    "scenario": "Change table status",
+    "expected": "CLEANING",
+    "actual": "CLEANING",
+    "status": "Passed",
+    "remarks": ""
+  },
+  {
+    "id": "TC-M7-06",
+    "module": "Table Management",
+    "scenario": "Validate duplicate table numbers",
+    "expected": "Rejected",
+    "actual": "409 A table with this number already exists.",
+    "status": "Passed",
+    "remarks": ""
+  },
+  {
+    "id": "TC-M7-07",
+    "module": "Table Management",
+    "scenario": "Prevent invalid capacity",
+    "expected": "Rejected",
+    "actual": "400 Table capacity must be a whole number between 1 and 20.",
+    "status": "Passed",
+    "remarks": ""
+  },
+  {
+    "id": "TC-M7-08",
+    "module": "Table Management",
+    "scenario": "Verify database persistence",
+    "expected": "QA9 still present",
+    "actual": "QA9 present",
+    "status": "Passed",
+    "remarks": ""
+  },
+  {
+    "id": "TC-M7-09",
+    "module": "Table Management",
+    "scenario": "Prevent deletion of tables with active reservations unless safely handled",
+    "expected": "Deletion blocked",
+    "actual": "409 This table still has active reservations and cannot be removed.",
+    "status": "Passed",
+    "remarks": ""
+  },
+  {
+    "id": "TC-M7-10",
+    "module": "Table Management",
+    "scenario": "Manager can remove unused QA table",
+    "expected": "Removed",
+    "actual": "200 ok",
+    "status": "Passed",
+    "remarks": ""
+  },
+  {
+    "id": "TC-M8-01",
+    "module": "Manager Dashboard",
+    "scenario": "Verify total tables",
+    "expected": "Matches table list",
+    "actual": "10 vs 10",
+    "status": "Passed",
+    "remarks": ""
+  },
+  {
+    "id": "TC-M8-02",
+    "module": "Manager Dashboard",
+    "scenario": "Verify available table count",
+    "expected": "Matches table list",
+    "actual": "1 vs 1",
+    "status": "Passed",
+    "remarks": ""
+  },
+  {
+    "id": "TC-M8-03",
+    "module": "Manager Dashboard",
+    "scenario": "Verify reserved table count",
+    "expected": "Matches table list",
+    "actual": "0 vs 0",
+    "status": "Passed",
+    "remarks": ""
+  },
+  {
+    "id": "TC-M8-04",
+    "module": "Manager Dashboard",
+    "scenario": "Verify occupied table count",
+    "expected": "Matches table list",
+    "actual": "6 vs 6",
+    "status": "Passed",
+    "remarks": ""
+  },
+  {
+    "id": "TC-M8-05",
+    "module": "Manager Dashboard",
+    "scenario": "Verify cleaning table count",
+    "expected": "Matches table list",
+    "actual": "3 vs 3",
+    "status": "Passed",
+    "remarks": ""
+  },
+  {
+    "id": "TC-M8-06",
+    "module": "Manager Dashboard",
+    "scenario": "Verify today's reservations",
+    "expected": "Count present",
+    "actual": "15",
+    "status": "Passed",
+    "remarks": ""
+  },
+  {
+    "id": "TC-M8-07",
+    "module": "Manager Dashboard",
+    "scenario": "Verify checked-in count",
+    "expected": "Count present",
+    "actual": "8",
+    "status": "Passed",
+    "remarks": ""
+  },
+  {
+    "id": "TC-M8-08",
+    "module": "Manager Dashboard",
+    "scenario": "Verify waiting list count",
+    "expected": "Matches waiting queue",
+    "actual": "3",
+    "status": "Passed",
+    "remarks": ""
+  },
+  {
+    "id": "TC-M8-09",
+    "module": "Manager Dashboard",
+    "scenario": "Verify occupancy percentage",
+    "expected": "Percentage present",
+    "actual": "62",
+    "status": "Passed",
+    "remarks": ""
+  },
+  {
+    "id": "TC-M8-10",
+    "module": "Manager Dashboard",
+    "scenario": "Compare dashboard statistics with actual database records",
+    "expected": "Status counts match live table records",
+    "actual": "available 1",
+    "status": "Passed",
+    "remarks": ""
+  },
+  {
+    "id": "TC-E-01",
+    "module": "Edge Cases",
+    "scenario": "Two different tables booked at the same time",
+    "expected": "Both created on different tables",
+    "actual": "T2 / T7",
+    "status": "Passed",
+    "remarks": ""
+  },
+  {
+    "id": "TC-E-02",
+    "module": "Edge Cases",
+    "scenario": "Same table booked at non-overlapping times",
+    "expected": "Allowed when times do not overlap",
+    "actual": "201 SF-PZ2274",
+    "status": "Passed",
+    "remarks": ""
+  },
+  {
+    "id": "TC-E-03",
+    "module": "Edge Cases",
+    "scenario": "Reservation modification causing time overlap",
+    "expected": "Rejected",
+    "actual": "409 Table T2 is already reserved for an overlapping time.",
+    "status": "Passed",
+    "remarks": ""
+  },
+  {
+    "id": "TC-E-04",
+    "module": "Edge Cases",
+    "scenario": "Very long customer names",
+    "expected": "Rejected",
+    "actual": "400 Customer name is required.",
+    "status": "Passed",
+    "remarks": ""
+  },
+  {
+    "id": "TC-E-05",
+    "module": "Edge Cases",
+    "scenario": "Special characters",
+    "expected": "Accepted and stored as text",
+    "actual": "201 QA O'Neil & Co.",
+    "status": "Passed",
+    "remarks": ""
+  },
+  {
+    "id": "TC-S-01",
+    "module": "Security",
+    "scenario": "SQL injection attempts in input fields",
+    "expected": "Input stored or rejected without dropping data",
+    "actual": "201; restaurant 200",
+    "status": "Passed",
+    "remarks": ""
+  },
+  {
+    "id": "TC-S-02",
+    "module": "Security",
+    "scenario": "XSS attempts in customer details",
+    "expected": "Payload stored as plain text",
+    "actual": "<script>alert(1)</script>",
+    "status": "Passed",
+    "remarks": ""
+  },
+  {
+    "id": "TC-S-03",
+    "module": "Security",
+    "scenario": "Unauthorized API access",
+    "expected": "Reservation list requires staff login",
+    "actual": "401 Please sign in as staff or manager.",
+    "status": "Passed",
+    "remarks": ""
+  },
+  {
+    "id": "TC-S-04",
+    "module": "Security",
+    "scenario": "Invalid API payloads",
+    "expected": "Rejected",
+    "actual": "400 Please send valid reservation details.",
+    "status": "Passed",
+    "remarks": ""
+  },
+  {
+    "id": "TC-S-05",
+    "module": "Security",
+    "scenario": "Customer access to manager-only operations",
+    "expected": "Walk-in without staff login rejected",
+    "actual": "401 Please sign in as staff or manager.",
+    "status": "Passed",
+    "remarks": ""
+  },
+  {
+    "id": "TC-S-06",
+    "module": "Security",
+    "scenario": "Staff access restrictions if roles are implemented",
+    "expected": "Staff cannot delete tables",
+    "actual": "403 Only a manager can remove tables.",
+    "status": "Passed",
+    "remarks": ""
+  },
+  {
+    "id": "TC-S-07",
+    "module": "Security",
+    "scenario": "Invalid staff password rejected",
+    "expected": "401",
+    "actual": "401",
+    "status": "Passed",
+    "remarks": ""
+  }
+]

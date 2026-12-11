@@ -1,0 +1,62 @@
+[
+  {
+    "id": "RG-01",
+    "scenario": "Smart seating for 3 guests",
+    "actual": "T3 cap 4",
+    "status": "Passed"
+  },
+  {
+    "id": "RG-02",
+    "scenario": "Customer reservation workflow",
+    "actual": "201 SF-J2UTZN",
+    "status": "Passed"
+  },
+  {
+    "id": "RG-03",
+    "scenario": "Double-booking prevention",
+    "actual": "409 Table T3 is already reserved for an overlapping time. Please choose another table or time.",
+    "status": "Passed"
+  },
+  {
+    "id": "RG-04",
+    "scenario": "Reservation cancellation",
+    "actual": "CANCELLED",
+    "status": "Passed"
+  },
+  {
+    "id": "RG-05",
+    "scenario": "Walk-in booking",
+    "actual": "409 No suitable table is available for 2 guests at this time. Try another time or join the waiting list.",
+    "status": "Passed"
+  },
+  {
+    "id": "RG-06",
+    "scenario": "Table status management",
+    "actual": "No suitable table is available for 2 guests at this time. Try another time or join the waiting list.",
+    "status": "Failed"
+  },
+  {
+    "id": "RG-07",
+    "scenario": "Waiting list",
+    "actual": "201",
+    "status": "Passed"
+  },
+  {
+    "id": "RG-08",
+    "scenario": "Dashboard statistics",
+    "actual": "10 vs 10",
+    "status": "Passed"
+  },
+  {
+    "id": "RG-09",
+    "scenario": "Database persistence",
+    "actual": "CANCELLED",
+    "status": "Passed"
+  },
+  {
+    "id": "RG-10",
+    "scenario": "Long customer name message",
+    "actual": "400 Customer name must be 80 characters or fewer.",
+    "status": "Passed"
+  }
+]

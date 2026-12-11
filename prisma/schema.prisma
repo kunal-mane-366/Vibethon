@@ -1,0 +1,168 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum TableStatus {
+  AVAILABLE
+  RESERVED
+  OCCUPIED
+  CLEANING
+}
+
+enum ReservationStatus {
+  PENDING
+  CONFIRMED
+  CHECKED_IN
+  SEATED
+  COMPLETED
+  CANCELLED
+  NO_SHOW
+}
+
+enum WaitingStatus {
+  WAITING
+  SEATED
+  REMOVED
+}
+
+enum UserRole {
+  STAFF
+  MANAGER
+}
+
+model User {
+  id           String   @id @default(cuid())
+  name         String
+  email        String   @unique
+  passwordHash String
+  role         UserRole
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@map("users")
+}
+
+model RestaurantTable {
+  id           String       @id @default(cuid())
+  number       String       @unique
+  capacity     Int
+  status       TableStatus  @default(AVAILABLE)
+  zone         String       @default("Main Dining")
+  shape        String       @default("round")
+  posX         Int          @default(0)
+  posY         Int          @default(0)
+  notes        String?
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
+  reservations Reservation[]
+
+  @@index([status])
+  @@index([capacity])
+  @@map("restaurant_tables")
+}
+
+model Customer {
+  id             String              @id @default(cuid())
+  name           String
+  phone          String
+  email          String?
+  createdAt      DateTime            @default(now())
+  updatedAt      DateTime            @updatedAt
+  reservations   Reservation[]
+  waitingEntries WaitingListEntry[]
+
+  @@index([phone])
+  @@map("customers")
+}
+
+model Reservation {
+  id              String             @id @default(cuid())
+  code            String             @unique
+  customerId      String
+  customer        Customer           @relation(fields: [customerId], references: [id])
+  tableId         String?
+  table           RestaurantTable?   @relation(fields: [tableId], references: [id])
+  date            String
+  startTime       String
+  endTime         String
+  durationMinutes Int                @default(90)
+  guests          Int
+  specialRequests String?
+  status          ReservationStatus  @default(CONFIRMED)
+  source          String             @default("ONLINE")
+  createdAt       DateTime           @default(now())
+  updatedAt       DateTime           @updatedAt
+
+  @@index([date, startTime])
+  @@index([tableId, date])
+  @@index([status])
+  @@index([code])
+  @@map("reservations")
+}
+
+model WaitingListEntry {
+  id                String        @id @default(cuid())
+  customerId        String?
+  customer          Customer?     @relation(fields: [customerId], references: [id])
+  name              String
+  phone             String
+  guests            Int
+  arrivedAt         DateTime      @default(now())
+  status            WaitingStatus @default(WAITING)
+  estimatedWaitMins Int?
+  notes             String?
+  seatedTableId     String?
+  token             String?       @unique
+  accessToken       String?       @unique
+  priority          Int           @default(0)
+  notifySms         Boolean       @default(false)
+  notifyWhatsapp    Boolean       @default(false)
+  messagingConsent  Boolean       @default(false)
+  linkActive        Boolean       @default(true)
+  createdAt         DateTime      @default(now())
+  updatedAt         DateTime      @updatedAt
+  notifications     QueueNotification[]
+
+  @@index([status, arrivedAt])
+  @@index([status, priority])
+  @@map("waiting_list")
+}
+
+model QueueNotification {
+  id          String           @id @default(cuid())
+  entryId     String
+  entry       WaitingListEntry @relation(fields: [entryId], references: [id])
+  event       String
+  channel     String
+  status      String
+  detail      String?
+  resendCount Int              @default(0)
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+
+  @@unique([entryId, event, channel])
+  @@index([entryId])
+  @@map("queue_notifications")
+}
+
+model ActivityLog {
+  id        String   @id @default(cuid())
+  action    String
+  detail    String
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+  @@map("activity_logs")
+}
+
+model AppSetting {
+  key   String @id
+  value String
+
+  @@map("app_settings")
+}
